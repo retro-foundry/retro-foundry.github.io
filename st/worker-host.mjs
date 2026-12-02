@@ -220,6 +220,7 @@ const rawKeys = {
   Numpad4: 0x2d,
   Numpad5: 0x2e,
   Numpad6: 0x2f,
+  IntlBackslash: 0x30,
   KeyZ: 0x31,
   KeyX: 0x32,
   KeyC: 0x33,
