@@ -176,6 +176,8 @@ export function createWorkerHost(canvas, version, callbacks) {
 const rawKeys = {
   ControlLeft: 0x60,
   ControlRight: 0x61,
+  ShiftLeft: 0x60,
+  ShiftRight: 0x61,
   Backquote: 0x00,
   Digit1: 0x01,
   Digit2: 0x02,
@@ -268,7 +270,7 @@ const rawKeys = {
   MetaRight: 0x67
 };
 export function bindWorkerKeyboard(canvas, host, enabled) {
-  const heldKeyboard = new Set();
+  const heldKeyboard = new Map();
   canvas.addEventListener('keydown', event => {
     if (!enabled()) return;
     if (event.code === 'F12') {
@@ -276,22 +278,29 @@ export function bindWorkerKeyboard(canvas, host, enabled) {
       if (!event.repeat) host.switchView();
     } else if (Object.hasOwn(rawKeys, event.code)) {
       event.preventDefault();
+      if (event.repeat) return;
       const key = rawKeys[event.code];
-      if (!event.repeat && !heldKeyboard.has(key)) {
-        heldKeyboard.add(key);
+      const held = heldKeyboard.get(key);
+      if (held) {
+        held.add(event.code);
+      } else {
+        heldKeyboard.set(key, new Set([event.code]));
         host.keyboard(key, true);
       }
     }
   });
   canvas.addEventListener('keyup', event => {
     const key = rawKeys[event.code];
-    if (heldKeyboard.delete(key)) {
-      event.preventDefault();
+    const held = heldKeyboard.get(key);
+    if (!held?.delete(event.code)) return;
+    event.preventDefault();
+    if (!held.size) {
+      heldKeyboard.delete(key);
       host.keyboard(key, false);
     }
   });
   canvas.addEventListener('blur', () => {
-    for (const key of heldKeyboard) host.keyboard(key, false);
+    for (const key of heldKeyboard.keys()) host.keyboard(key, false);
     heldKeyboard.clear();
   });
 }
