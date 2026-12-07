@@ -80,7 +80,7 @@ export const games = [
     summary: 'Play the 1994 Amiga football game with the whole pitch in view, or switch to the original scrolling camera. Host an online friendly or save your career in the browser.',
     requirement: {
       icon: 'disk',
-      label: '2 ADFs required',
+      label: 'ADF required',
       description: 'For solo play or hosting, select Disk 1 and Disk 2 of the December 1994 Amiga release labelled [cr HLM]. Guests can join by invite without the disks.',
     },
   },
