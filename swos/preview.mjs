@@ -206,7 +206,7 @@ const resize = new ResizeObserver(([{ devicePixelContentBoxSize, contentRect }])
 });
 
 function startRendering(target, native, onError, onGraphics = () => {}) {
-  const render = new Worker('./render-worker.mjs?v=7', { type: 'module' });
+  const render = new Worker('./render-worker.mjs?v=8', { type: 'module' });
   const video = new MessageChannel();
   try {
     const surface = target.transferControlToOffscreen();
@@ -319,7 +319,7 @@ form.addEventListener('submit', async event => {
   game.hidden = false;
   status.textContent = 'Loading disks…';
   try {
-    worker = new Worker('./session-worker.mjs?v=24', { type: 'module' });
+    worker = new Worker('./session-worker.mjs?v=25', { type: 'module' });
     const screen = startRendering(canvas, false, failed, type => {
       if (type === 'graphics-lost') status.textContent = 'Restoring graphics…';
       else if (type === 'graphics-restored') status.textContent = '';

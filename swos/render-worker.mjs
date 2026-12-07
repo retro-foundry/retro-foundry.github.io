@@ -31,9 +31,10 @@ self.onmessage = ({ data }) => {
     stopAnimation();
     motion.clear();
   }
-  function render(pixels, palette, width, height, aspect) {
+  function render(pixels, palette, width, height, aspect, captureScale = 1) {
+    const scale = native ? captureScale : 1;
     const [outputWidth, outputHeight] = native || !displayWidth || !displayHeight
-      ? [Math.max(1, Math.round(height * aspect)), height]
+      ? [Math.max(1, Math.round(height * aspect)) * scale, height * scale]
       : fitFrame(displayWidth, displayHeight, aspect);
     draw(pixels, width, height, palette, outputWidth, outputHeight);
     // Keep at most one submitted draw, including when interpolation is on.
@@ -85,7 +86,7 @@ self.onmessage = ({ data }) => {
       if (canAnimate) motion.setTerrain(frame.terrain, frame.generation);
       return;
     }
-    const { buffer, bytes, indexed, width, height, aspect } = frame;
+    const { buffer, bytes, indexed, width, height, aspect, captureScale } = frame;
     try {
       if (draw && canAnimate && motion.accept(frame, performance.now())) {
         // accept copied the sprite data. The producer can reuse its buffer
@@ -98,7 +99,7 @@ self.onmessage = ({ data }) => {
       if (submitted) await submitted;
       if (draw) await render(new Uint8Array(buffer, 0, bytes),
                              indexed ? new Uint8Array(buffer, bytes, 64) : undefined,
-                             width, height, aspect);
+                             width, height, aspect, captureScale);
     } catch (error) {
       report(error);
     } finally {

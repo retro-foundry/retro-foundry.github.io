@@ -165,7 +165,12 @@ async function runField() {
       } else {
         display.offer(session.HEAPU8, start, palette, frame);
       }
-      stream?.offer(session.HEAPU8, start, palette, frame);
+      if (stream) {
+        // Original-view frames have half-width pixels at 1× capture. At
+        // 2× the encoder can see all the source columns. Keep the much larger
+        // full-pitch stream at 1× for frame rate.
+        stream.offer(session.HEAPU8, start, palette, { ...frame, captureScale: wholePitch ? 1 : 2 });
+      }
     }
     const editingFilename = !!session._swos_editing_filename();
     let editor;
