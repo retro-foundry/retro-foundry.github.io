@@ -15,6 +15,12 @@ const toolbar = document.querySelector('.toolbar');
 const toolbarToggle = document.querySelector('#toolbar-toggle');
 const toolbarStrip = document.querySelector('#toolbar-strip');
 const controls = document.querySelector('.controls');
+const directionPad = controls.querySelector('.directions');
+const directionButtons = [...directionPad.querySelectorAll('button')];
+const touchFirst = matchMedia('(hover: none) and (pointer: coarse)');
+const portraitPad = matchMedia('(orientation: portrait) and (hover: none) and (pointer: coarse)');
+const touchEditor = document.querySelector('#touch-editor');
+const gameText = touchEditor.querySelector('input');
 const status = document.querySelector('#status');
 const wholePitch = document.querySelector('#whole-pitch');
 const smoothMotion = document.querySelector('#smooth-motion');
@@ -52,9 +58,31 @@ let network;
 let active = false;
 let pictureAspect = 0;
 let editingFilename = false;
+let editor;
 let saveStatus = '';
 let tipTimer;
 let tipAnchor;
+
+fullscreen.hidden = !document.fullscreenEnabled || typeof game.requestFullscreen !== 'function';
+
+function updateTouchEditor() {
+  const panelOpen = toolbarPanels.some(([, panel]) => !panel.hidden);
+  touchEditor.hidden = !active || !touchFirst.matches || !editingFilename || !editor || panelOpen;
+}
+touchFirst.addEventListener('change', updateTouchEditor);
+gameText.oninput = () => gameText.setCustomValidity('');
+touchEditor.onsubmit = event => {
+  event.preventDefault();
+  if (touchEditor.hidden) return;
+  const text = gameText.value.toUpperCase();
+  if (text.length > editor.limit || !/^[A-Z0-9 .\/-]*$/.test(text)) {
+    gameText.setCustomValidity('Use letters, digits, spaces, periods, slashes or hyphens.');
+    gameText.reportValidity();
+    return;
+  }
+  input('editor-text', { text });
+  focusGame();
+};
 
 function positionMultiplayerTip() {
   if (multiplayerTip.hidden) return;
@@ -129,6 +157,7 @@ function showToolbarPanel(openButton = null) {
     button.setAttribute('aria-expanded', String(open));
   }
   expandToolbar(openButton !== null);
+  updateTouchEditor();
 }
 
 toolbarToggle.onclick = () => {
@@ -253,6 +282,8 @@ function failed(error, report) {
   showCrashReport(error, network ? 'multiplayer host' : 'solo', report);
   if (network) stopHosting();
   active = false;
+  editor = undefined;
+  editingFilename = false;
   resize.disconnect();
   worker?.terminate();
   worker = undefined;
@@ -262,8 +293,7 @@ function failed(error, report) {
   context = undefined;
   audioNode = undefined;
   localGain = undefined;
-  joystick.clear();
-  keys.clear();
+  clearControlState();
   const replacement = canvas.cloneNode();
   canvas.replaceWith(replacement);
   canvas = replacement;
@@ -289,7 +319,7 @@ form.addEventListener('submit', async event => {
   game.hidden = false;
   status.textContent = 'Loading disks…';
   try {
-    worker = new Worker('./session-worker.mjs?v=23', { type: 'module' });
+    worker = new Worker('./session-worker.mjs?v=24', { type: 'module' });
     const screen = startRendering(canvas, false, failed, type => {
       if (type === 'graphics-lost') status.textContent = 'Restoring graphics…';
       else if (type === 'graphics-restored') status.textContent = '';
@@ -318,7 +348,16 @@ form.addEventListener('submit', async event => {
         positionMultiplayerTip();
         tipTimer = setTimeout(hideMultiplayerTip, 10000);
       } else if (data.type === 'frame') {
-        editingFilename = data.editingFilename;
+        if (editingFilename !== data.editingFilename || data.editor) {
+          editingFilename = data.editingFilename;
+          editor = data.editor;
+          if (editor) {
+            gameText.maxLength = editor.limit;
+            gameText.value = editor.text;
+            gameText.setCustomValidity('');
+          }
+          updateTouchEditor();
+        }
         setPictureAspect(data.aspect);
         window.dispatchEvent(new CustomEvent('swosframe', { detail: data }));
       }
@@ -499,6 +538,7 @@ if (guestMode) {
   }
   wholePitch.closest('label').hidden = true;
   smoothMotion.closest('label').hidden = true;
+  options.hidden = fullscreen.hidden;
   multiplayer.hidden = hostMatch.hidden = true;
   document.querySelector('[data-key="68"]').hidden = true;
 }
@@ -512,8 +552,7 @@ function guestFailed(message) {
   context = localGain = undefined;
   video.srcObject = null;
   remoteAudio.srcObject = null;
-  joystick.clear();
-  controls.querySelectorAll('[data-held]').forEach(button => button.removeAttribute('data-held'));
+  clearControlState();
   launcher.hidden = false;
   game.hidden = controls.hidden = true;
   showToolbarPanel();
@@ -574,6 +613,7 @@ for (const [row, start] of [['QWERTYUIOP', 0x10], ['ASDFGHJKL', 0x20], ['ZXCVBNM
 for (let i = 1; i <= 10; i++) filenameKeys[`Digit${i % 10}`] = i;
 const joystick = new Map();
 const keys = new Map();
+const padTouches = new Map();
 
 function input(type, fields) {
   if (!multiplayerTip.hidden && (type === 'key' || type === 'joystick')) hideMultiplayerTip();
@@ -585,17 +625,27 @@ function input(type, fields) {
 }
 
 function handleControl(source, control, key, down) {
-  const pressed = key ? keys : joystick;
-  if (pressed.has(source) === down) return;
-  const alreadyPressed = [...pressed.values()].includes(control);
-  if (down) pressed.set(source, control);
-  else pressed.delete(source);
-  if (key) {
-    const stillPressed = [...pressed.values()].includes(control);
-    if (alreadyPressed !== stillPressed) input('key', { code: control, down: stillPressed });
-  } else {
-    input('joystick', { mask: [...pressed.values()].reduce((mask, bit) => mask | bit, 0) });
-  }
+  if (!key) return setJoystick(source, down ? control : 0);
+  if (keys.has(source) === down) return;
+  const alreadyPressed = [...keys.values()].includes(control);
+  if (down) keys.set(source, control);
+  else keys.delete(source);
+  const stillPressed = [...keys.values()].includes(control);
+  if (alreadyPressed !== stillPressed) input('key', { code: control, down: stillPressed });
+}
+
+function setJoystick(source, mask) {
+  if ((joystick.get(source) ?? 0) === mask) return;
+  if (mask) joystick.set(source, mask);
+  else joystick.delete(source);
+  input('joystick', { mask: [...joystick.values()].reduce((combined, value) => combined | value, 0) });
+}
+
+function clearControlState() {
+  joystick.clear();
+  keys.clear();
+  padTouches.clear();
+  controls.querySelectorAll('[data-held]').forEach(button => button.removeAttribute('data-held'));
 }
 
 function keyboard(event) {
@@ -617,12 +667,10 @@ window.addEventListener('keyup', keyboard);
 window.addEventListener('blur', () => {
   for (const code of new Set(keys.values())) input('key', { code, down: false });
   input('release', {});
-  joystick.clear();
-  keys.clear();
-  controls.querySelectorAll('[data-held]').forEach(button => button.removeAttribute('data-held'));
+  clearControlState();
 });
 
-for (const button of controls.querySelectorAll('button')) {
+for (const button of controls.querySelectorAll(':scope > button')) {
   const key = button.hasAttribute('data-key');
   const control = Number(key ? button.dataset.key : button.dataset.control);
   button.onpointerdown = event => {
@@ -638,3 +686,41 @@ for (const button of controls.querySelectorAll('button')) {
   }
   button.onpointerup = button.onpointercancel = button.onlostpointercapture = release;
 }
+
+function padMask(event, bounds) {
+  const x = (event.clientX - bounds.left) / bounds.width - .5;
+  const y = (event.clientY - bounds.top) / bounds.height - .5;
+  return (x < -.14 ? 4 : x > .14 ? 8 : 0) |
+         (y < -.14 ? 1 : y > .14 ? 2 : 0);
+}
+
+function showPad() {
+  const mask = [...padTouches.keys()].reduce((combined, id) => combined | (joystick.get(id) ?? 0), 0);
+  for (const button of directionButtons)
+    button.toggleAttribute('data-held', !!(mask & Number(button.dataset.control)));
+}
+
+directionPad.onpointerdown = event => {
+  if (!active) return;
+  const bounds = portraitPad.matches ? directionPad.getBoundingClientRect() : null;
+  const mask = bounds ? padMask(event, bounds) : Number(event.target.closest('button')?.dataset.control ?? 0);
+  if (!bounds && !mask) return;
+  event.preventDefault();
+  directionPad.setPointerCapture(event.pointerId);
+  padTouches.set(event.pointerId, bounds);
+  setJoystick(event.pointerId, mask);
+  showPad();
+};
+directionPad.onpointermove = event => {
+  const bounds = padTouches.get(event.pointerId);
+  if (!bounds) return;
+  const mask = padMask(event, bounds);
+  if (mask === (joystick.get(event.pointerId) ?? 0)) return;
+  setJoystick(event.pointerId, mask);
+  showPad();
+};
+directionPad.onpointerup = directionPad.onpointercancel = directionPad.onlostpointercapture = event => {
+  if (!padTouches.delete(event.pointerId)) return;
+  setJoystick(event.pointerId, 0);
+  showPad();
+};

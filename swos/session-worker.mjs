@@ -1,4 +1,4 @@
-import createSession from './swos-session.mjs?v=20';
+import createSession from './swos-session.mjs?v=21';
 import { createRnc1Unpacker } from './runtime/web/rnc1/unpack.mjs';
 import { loadSwosImage, checkSwosDisk } from './load-image.mjs';
 import { videoSender } from './video-sender.mjs?v=2';
@@ -28,6 +28,8 @@ let lastField = 0;
 let fullPlayfield = true;
 let showingPitch = false;
 let pendingInput;
+let showingEditor = false;
+let releasingEditorReturn = false;
 let timer;
 let joystickMask = 0;
 const joystickEdges = [];
@@ -98,6 +100,10 @@ async function runField() {
       crashContext = session.UTF8ToString(session._swos_crash_context());
       throw new Error(runtimeError ?? 'The game stopped before producing a frame.');
     }
+    if (releasingEditorReturn) {
+      session._swos_key(0x44, false);
+      releasingEditorReturn = false;
+    }
     const rendered = performance.now();
     const field = session._swos_field();
     lastField = field;
@@ -161,12 +167,19 @@ async function runField() {
       }
       stream?.offer(session.HEAPU8, start, palette, frame);
     }
+    const editingFilename = !!session._swos_editing_filename();
+    let editor;
+    if (editingFilename && !showingEditor) {
+      const limit = session._swos_text_limit();
+      if (limit) editor = { limit, text: session.UTF8ToString(session._swos_text_buffer()) };
+    }
+    showingEditor = editingFilename;
     const now = performance.now();
     postMessage({
       type: 'frame', field,
       startupField: session._swos_startup_field(), menuField,
       aspect,
-      wholePitch, editingFilename: !!session._swos_editing_filename(),
+      wholePitch, editingFilename, editor,
       started, elapsed: now - started, simulationMs: rendered - started,
       deadline, audioFrames: pcmBytes / 4,
       input: pendingInput && { ...pendingInput, ageMs: performance.timeOrigin + started - pendingInput.time },
@@ -206,7 +219,7 @@ self.onmessage = async ({ data }) => {
       await checkSwosDisk(disks[1], inventory, 2);
       const { image } = await loadSwosImage(disks[0], unpack, inventory);
       session = await createSession({
-        locateFile: name => new URL(name + '?v=20', import.meta.url).href,
+        locateFile: name => new URL(name + '?v=21', import.meta.url).href,
         printErr: text => { runtimeError = text; },
       });
       session.FS.writeFile('/game.bin', image);
@@ -264,6 +277,18 @@ self.onmessage = async ({ data }) => {
     session._swos_key(data.code, data.down);
     pendingInput = { time: data.time, code: data.code, down: data.down };
     recordInput('Amiga key', data.code, data.down);
+  } else if (data.type === 'editor-text') {
+    const text = data.text;
+    const limit = session._swos_text_limit();
+    if (!limit || typeof text !== 'string' || text.length > limit ||
+        !/^[A-Z0-9 .\/-]*$/.test(text)) return;
+    const bytes = new TextEncoder().encode(text);
+    session.HEAPU8.set(bytes, session._swos_text_buffer());
+    if (session._swos_queue_text(bytes.length)) {
+      session._swos_key(0x44, true);
+      releasingEditorReturn = true;
+      recordInput('Amiga key', 0x44, true);
+    }
   } else if (data.type === 'view') {
     fullPlayfield = data.wholePitch;
     session._swos_whole_pitch(fullPlayfield);

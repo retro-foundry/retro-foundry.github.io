@@ -192,6 +192,15 @@ h1 {
 #network-status { margin: .4rem 0 .65rem; }
 .invite-row { display: flex; gap: .45rem; margin-bottom: .55rem; }
 .invite-row input { flex: 1; min-width: 0; font: inherit; }
+#touch-editor label { display: block; margin-bottom: .45rem; }
+.text-entry-row { display: flex; gap: .5rem; }
+.text-entry-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: .5rem;
+  font: inherit;
+}
 #remote-video { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 /* The display takes keyboard focus for controls, but its raster is borderless. */
 #game :is(canvas, #remote-video):focus { outline: none; }
@@ -244,4 +253,42 @@ canvas {
   .controls { display: flex; }
 }
 .directions { display: flex; gap: .3rem; }
-.controls button { min-width: 2.7rem; min-height: 2.7rem; touch-action: none; }
+.controls button { min-width: 44px; min-height: 44px; touch-action: none; }
+@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    justify-items: center;
+    gap: .35rem 0;
+    padding: .4rem var(--safe-end) .5rem var(--safe-start);
+  }
+  .directions {
+    --pad-key: clamp(2.75rem, 11vw, 3.25rem);
+    grid-area: 1 / 1 / 3 / 2;
+    display: grid;
+    grid-template: repeat(3, var(--pad-key)) / repeat(3, var(--pad-key));
+    align-self: center;
+    gap: 0;
+    border-radius: 18px;
+    background: #131b12;
+  }
+  .directions button { padding: 0; font-size: 1.25rem; }
+  .directions [data-control="1"] { grid-area: 1 / 2; }
+  .directions [data-control="4"] { grid-area: 2 / 1; }
+  .directions [data-control="2"] { grid-area: 3 / 2; }
+  .directions [data-control="8"] { grid-area: 2 / 3; }
+  .controls > [data-key] { grid-area: 1 / 2; align-self: end; min-height: 44px; }
+  .controls > [data-control="16"] {
+    grid-area: 2 / 2;
+    align-self: start;
+    min-width: 4.75rem;
+    min-height: 3.75rem;
+    border-radius: 999px;
+  }
+  .controls:has(> [data-key][hidden]) > [data-control="16"] {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+}

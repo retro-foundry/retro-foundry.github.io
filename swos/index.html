@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#000000">
   <title>Sensible World of Soccer | Retro Foundry</title>
   <meta name="swos-signaling" content="https://tiny-signal.retrofoundry.workers.dev">
-  <meta name="swos-wasm-sha256" content="3fcc4865baee875d5e44580957deeefe84ce8c281aa575db128a8b52be4a0e03">
-  <link rel="stylesheet" href="style.css?v=11">
+  <meta name="swos-wasm-sha256" content="02bed16fda6fe878e4091d494db80d46f6099b9986cc243a9023c61ca75ffe7a">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <main id="launcher">
@@ -98,6 +98,14 @@
         <button id="host-match" type="button">Create invite link</button>
         <button id="leave-match" type="button" hidden>Stop hosting</button>
       </section>
+      <form id="touch-editor" class="game-panel" aria-label="Game text entry" hidden>
+        <label for="game-text">Game text</label>
+        <div class="text-entry-row">
+          <input id="game-text" type="text" autocapitalize="characters" autocorrect="off"
+                 autocomplete="off" spellcheck="false" enterkeyhint="done">
+          <button type="submit">Done</button>
+        </div>
+      </form>
     </div>
     <p id="status" role="status"></p>
     <div class="display">
@@ -116,6 +124,6 @@
       <button type="button" data-control="16">Fire</button>
     </div>
   </main>
-  <script type="module" src="preview.mjs?v=28"></script>
+  <script type="module" src="preview.mjs?v=29"></script>
 </body>
 </html>
