@@ -416,7 +416,6 @@ img { display: block; max-width: 100%; }
 .game-card:focus-within, .game-card:hover { border-color: #8c6840; }
 .card-link { display: block; border-radius: inherit; }
 .card-media {
-  --badge-inset: 10px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   position: relative;
@@ -431,21 +430,10 @@ img { display: block; max-width: 100%; }
   transition: transform .22s ease-out;
 }
 .game-card:hover img { transform: scale(1.04); }
-.card-media .requirement { position: absolute; top: var(--badge-inset); left: var(--badge-inset); }
-.card-media-full-frame {
-  display: grid;
-  grid-template: minmax(0, 1fr) / max-content minmax(0, 1fr);
-  column-gap: 4px;
-  background: #171412;
-}
-.card-media-full-frame img { grid-area: 1 / 2; object-fit: contain; }
+.card-media .requirement { position: absolute; top: 10px; left: 10px; }
+.card-media-full-frame { background: #171412; }
+.card-media-full-frame img { object-fit: contain; }
 .game-card:hover .card-media-full-frame img { transform: none; }
-.card-media-full-frame .requirement {
-  position: static;
-  grid-area: 1 / 1;
-  place-self: start;
-  margin: var(--badge-inset) 0 0 var(--badge-inset);
-}
 .card-copy { padding: 11px 47px 13px 13px; }
 .card-name {
   font-size: clamp(15px, 1.35vw, 19px);
@@ -654,8 +642,7 @@ img { display: block; max-width: 100%; }
   .card-copy { padding: 9px 32px 10px 9px; }
   .card-copy p { font-size: 11px; }
   .game-card > .bookmark { right: 2px; bottom: 4px; width: 33px; height: 40px; }
-  .card-media { --badge-inset: 5px; }
-  .card-media .requirement { font-size: 9px; padding: 4px; }
+  .card-media .requirement { top: 5px; left: 5px; font-size: 9px; padding: 4px; }
   .card-media .requirement .icon { width: 12px; height: 12px; }
   .detail-info { padding: 17px; }
 }
