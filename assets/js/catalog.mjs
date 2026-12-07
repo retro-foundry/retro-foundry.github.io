@@ -1,5 +1,6 @@
 const artwork = name => `../assets/images/arcade/${name}.webp`;
 const abhdVersion = 'v1.0.6';
+const swosArtwork = artwork('swos');
 
 export const games = [
   {
@@ -61,6 +62,27 @@ export const games = [
       description: 'Choose the .adf for Mean Machines, The Pirate, Ace of Space or Night of the Demon. The launcher lists the disk number for each table.',
     },
     links: [{ label: 'Watch Ace of Space gameplay', url: 'slamtilt.mp4' }],
+  },
+  {
+    id: 'swos',
+    title: 'Sensible World of Soccer',
+    edition: '1994 edition',
+    enhancements: ['Full playfield', 'Online multiplayer', 'Smooth motion', 'Touch controls', 'Browser career saves'],
+    platform: 'Amiga',
+    genre: 'Sports',
+    image: swosArtwork,
+    fullFrame: true,
+    screenshots: [
+      { image: swosArtwork, caption: 'Live match', alt: 'A live match seen from above, with both goals and the entire pitch visible.' },
+      { image: artwork('swos-replay'), caption: 'Replay', alt: 'Players crowd the lower goal during a replay that shows the entire pitch.' },
+    ],
+    url: '../swos/',
+    summary: 'Play the 1994 Amiga football game with the whole pitch in view, or switch to the original scrolling camera. Host an online friendly or save your career in the browser.',
+    requirement: {
+      icon: 'disk',
+      label: '2 ADFs required',
+      description: 'For solo play or hosting, select Disk 1 and Disk 2 of the December 1994 Amiga release labelled [cr HLM]. Guests can join by invite without the disks.',
+    },
   },
   {
     id: 'gloom',

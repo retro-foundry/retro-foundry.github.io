@@ -77,17 +77,19 @@ function enhancementList(game, limit) {
 }
 
 function gameCard(game, heading = 'h3') {
+  const requirement = requirementBadge(game);
   return `<article class="game-card">
     <a class="card-link" href="${gameDetails(game)}">
-      <div class="card-media">
-        <img src="${game.image}" alt="" width="640" height="360" decoding="async">
-        ${requirementBadge(game)}
+      <div class="card-media${game.fullFrame ? ' card-media-full-frame' : ''}">
+        <img src="${game.image}" alt=""${game.fullFrame ? '' : ' width="640" height="360"'} decoding="async">
+        ${game.fullFrame ? '' : requirement}
       </div>
       <div class="card-copy">
         <${heading} class="card-name">${game.title}</${heading}>
         ${game.edition ? `<p class="card-edition">${game.edition}</p>` : ''}
         <p>${game.platform} <span aria-hidden="true">·</span> ${game.genre}</p>
         ${enhancementList(game, 3)}
+        ${game.fullFrame ? requirement : ''}
       </div>
     </a>
     ${bookmarkButton(game)}
@@ -125,7 +127,7 @@ function renderCatalog() {
     const searchable = words.join(' ');
     const compact = words.join('');
     return (activeGenre === genres[0] || game.genre === activeGenre)
-      && terms.every(term => searchable.includes(term) || compact.includes(term));
+      && terms.every(term => term === game.id || searchable.includes(term) || compact.includes(term));
   });
 
   byId('game-count').textContent = `${results.length} ${results.length === 1 ? 'game' : 'games'}`;
@@ -169,12 +171,22 @@ function videoPanel(game) {
   </figure>`;
 }
 
+function screenshotPanel(screenshots) {
+  return `<div class="game-screenshots" role="group" aria-label="Gameplay screenshots">
+    ${screenshots.map(({ image, caption, alt }) => `<figure>
+      <img src="${image}" alt="${alt}" decoding="async">
+      <figcaption>${caption}</figcaption>
+    </figure>`).join('')}
+  </div>`;
+}
+
 function renderDetails(game) {
   const links = game.links?.map(link => `<a class="text-link" href="${link.url}">${link.label}</a>`).join('') ?? '';
+  const presentation = game.video ? ' detail-with-video' : game.screenshots ? ' detail-with-screenshots' : '';
   details.innerHTML = `
     <a class="back-link" href="#games">${icon('chevron-left')}All games</a>
-    <div class="hero detail-hero${game.video ? ' detail-with-video' : ''}">
-      <img class="hero-art" src="${game.image}" alt="">
+    <div class="hero detail-hero${presentation}">
+      ${game.screenshots ? '' : `<img class="hero-art" src="${game.image}" alt="">`}
       <div class="hero-content">
         <p class="eyebrow"><span class="brand-stripes" aria-hidden="true"></span>${game.platform} · ${game.genre}</p>
         <h1 id="detail-title" tabindex="-1">${game.title}</h1>
@@ -184,7 +196,7 @@ function renderDetails(game) {
         <div class="actions">${primaryGameLink(game)}${bookmarkButton(game, true)}</div>
         <div class="hero-requirement">${requirementBadge(game)}</div>
       </div>
-      ${videoPanel(game)}
+      ${game.screenshots ? screenshotPanel(game.screenshots) : videoPanel(game)}
     </div>
     ${game.url ? releaseSection(game.release) : ''}
     <section class="detail-info" aria-labelledby="game-info-title">
