@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "project_id": "swos",
+  "media_variant": "1994-cr-hlm",
+  "edition_evidence": "The supplied archive labels say 1994. The boot intro identifies the ECS and AGA version dated December 1994. The game title lists 1992, 1993, and 1994.",
+  "disks": [
+    {
+      "number": 1,
+      "archive": {
+        "path": "Sensible World of Soccer (1994)(Renegade)(Disk 1 of 2)[cr HLM].zip",
+        "size": 764562,
+        "sha256": "a20d92fa5997f3ef17907c2a96e8589cf2d97d319d10a9b67381964a1daac033",
+        "member": "Sensible World of Soccer (1994)(Renegade)(Disk 1 of 2)[cr HLM].adf",
+        "member_crc32": "80bb0ef5"
+      },
+      "adf": {
+        "path": "local/media/swos-1994-hlm-disk1.adf",
+        "size": 901120,
+        "sha256": "2d4ce9ef18efc52ae30a4c981c341c0d24969a39b9214db721ff8f81c681b810"
+      },
+      "filesystem": "DOS0/OFS",
+      "volume": "HOODLUM DISK 1"
+    },
+    {
+      "number": 2,
+      "archive": {
+        "path": "Sensible World of Soccer (1994)(Renegade)(Disk 2 of 2)[cr HLM].zip",
+        "size": 684730,
+        "sha256": "28f297bdf0ea4d3b318bd3edd43cfc25e253a38b5523b9b0f97b3a3b5cbc2872",
+        "member": "Sensible World of Soccer (1994)(Renegade)(Disk 2 of 2)[cr HLM].adf",
+        "member_crc32": "fa200d73"
+      },
+      "adf": {
+        "path": "local/media/swos-1994-hlm-disk2.adf",
+        "size": 901120,
+        "sha256": "db50fd4ea383fba4be869d4060009bc1a8231034630ed697b8fb809362870170"
+      },
+      "filesystem": "DOS0/OFS",
+      "volume": "HOODLUM DISK 2"
+    }
+  ],
+  "selected_files": [
+    {
+      "disk": 1,
+      "amigados_path": "MB",
+      "path": "local/loader/MB",
+      "size": 48,
+      "sha256": "ebfead947c18e1c7ca9c8ae1a04a9415e25ca5c24ff69b0955d1f2d9808894eb"
+    },
+    {
+      "disk": 1,
+      "amigados_path": "ssboot",
+      "path": "local/loader/ssboot",
+      "size": 2144,
+      "sha256": "a0112dbe4fc1ffac91222c33d905c139c696d651dd40b7a1e249b528828bff9c"
+    },
+    {
+      "disk": 1,
+      "amigados_path": "swos",
+      "path": "local/loader/swos",
+      "size": 150060,
+      "sha256": "d2dab3abe4c8e5b6badb32da0a757d197ac28cfcdb006b9d39117523c28ac90d",
+      "compression": "RNC1",
+      "unpacked": {
+        "path": "local/loader/swos.unpacked",
+        "size": 334650,
+        "sha256": "f689d62e75fedcac5bfee55faeb87c9b26cefbfb6ea765396500d7421e4276df"
+      }
+    },
+    {
+      "disk": 1,
+      "amigados_path": "swos2",
+      "path": "local/loader/swos2",
+      "size": 150951,
+      "sha256": "621246d563e4a259d089dd1ba66a56d06723debfc3bba64ea032573cf0306845",
+      "compression": "RNC1",
+      "unpacked": {
+        "path": "local/loader/swos2.unpacked",
+        "size": 337114,
+        "sha256": "2b5c8f6378ca997fae7e2c60ededcfe2ff86afb968856ff3d3650fe2ec275ee6"
+      }
+    },
+    {
+      "disk": 2,
+      "amigados_path": "DATA/EUROCUP.TMD",
+      "path": "local/loader/EUROCUP.TMD",
+      "size": 5898,
+      "sha256": "e49762b61bb083968be5069dc52a90e4655fb16754becca16c2e9a67beeca0d4"
+    },
+    {
+      "disk": 1,
+      "amigados_path": "swos.rel",
+      "path": "local/loader/swos.rel",
+      "size": 35672,
+      "sha256": "fc8f46e0803bcc604775ef31557917011699d6f3eaf0e2ae94d05c4e3e61d4f0",
+      "compression": "RNC1",
+      "unpacked": {
+        "path": "local/loader/swos.rel.unpacked",
+        "size": 54584,
+        "sha256": "8734d1d5a7ef91b7ca94aec76fdd963af6d53d4371f059285908b3075b0be5eb"
+      }
+    },
+    {
+      "disk": 1,
+      "amigados_path": "swos2.rel",
+      "path": "local/loader/swos2.rel",
+      "size": 36038,
+      "sha256": "d2778d0cbcda6caee02c887e8a9f6997108ff3bca70269ea154c3ba5ac06ea54",
+      "compression": "RNC1",
+      "unpacked": {
+        "path": "local/loader/swos2.rel.unpacked",
+        "size": 55200,
+        "sha256": "ffd71945023c1650333a139672a21274d963ca1ffba830581430a21bc5e1b81c"
+      }
+    }
+  ],
+  "tools": {
+    "extract": "xdftool 0.8.0 read-only commands",
+    "decompress": "Ancient 2.3.0 identify, decompress and verify",
+    "decompress_release": "https://github.com/temisu/ancient/releases/tag/v2.3.0",
+    "decompress_release_archive_sha256": "4d07c235e7a71450bd96d1c753901a67673dfeb70e0d066341d8acc5aaff2793"
+  },
+  "title_reference": {
+    "scope": "Original code cold boot in the headless Engine9000 core. Viewport at the title screen.",
+    "config": {
+      "path": "reference/swos-1994-hlm.uae",
+      "size": 735,
+      "sha256": "d592a8be6c852d9a2ea42d8aff15313250d2f97482ed45e767a816ede76938c8",
+      "runtime_sha256": "d592a8be6c852d9a2ea42d8aff15313250d2f97482ed45e767a816ede76938c8"
+    },
+    "playback": {
+      "path": "reference/cold-boot.input",
+      "size": 103,
+      "sha256": "f132c6353f55d373199540615b5b21bfc869cc56eaba3af1c09e7b696417e5b7"
+    },
+    "rom": {
+      "path": "local/system/kick13.rom",
+      "size": 262144,
+      "sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53"
+    },
+    "engine_core_sha256": "5750be527458423407ec293c43cdf312cfd2248a3f06fcfb70c43561cb5549f1",
+    "host_frames": 5200,
+    "hardware_frames": 5201,
+    "final_pc": "0x893c6",
+    "video_sha256": "e69efe29f24fe398b4ddf19f407231708e02b718f738166fe78f9956c026b31f",
+    "resident_matches": {
+      "payload": "swos",
+      "sample_size": 32,
+      "candidate_base": "0x80000",
+      "matched_payload_offsets": [
+        "0x1000",
+        "0x5000",
+        "0x9000",
+        "0x20000"
+      ]
+    }
+  },
+  "browser_image": {
+    "program": "swos",
+    "relocation_table": "swos.rel",
+    "link_address": 1048576,
+    "load_address": 524288,
+    "entry_address": 524288,
+    "loaded_image_sha256": "ba4dc762b43f5fd3a2438f639bbd9f3e2202278f24ede85132843354a696b9ab",
+    "relocation_count": 13646
+  }
+}

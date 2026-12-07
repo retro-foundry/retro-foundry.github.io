@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Sensible World of Soccer | Retro Foundry</title>
+  <meta name="swos-signaling" content="https://tiny-signal.retrofoundry.workers.dev">
+  <meta name="swos-wasm-sha256" content="3fcc4865baee875d5e44580957deeefe84ce8c281aa575db128a8b52be4a0e03">
+  <link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+  <main id="launcher">
+    <a class="brand" href="https://retro-foundry.github.io/rf/">
+      <img src="retro-foundry.png" alt="Retro Foundry" width="526" height="355">
+    </a>
+    <h1>Sensible World of Soccer</h1>
+    <p id="launch-status" role="status"></p>
+    <section id="crash-panel" aria-label="Crash report" hidden>
+      <p>When reporting this crash, include what you were doing just before it.</p>
+      <button id="copy-crash" class="primary" type="button">Copy crash report</button>
+      <span id="copy-crash-status" role="status"></span>
+      <details id="crash-details">
+        <summary>Crash details</summary>
+        <textarea id="crash-report" aria-label="Crash report text" rows="9" readonly spellcheck="false"></textarea>
+      </details>
+    </section>
+    <p id="disk-help" class="help">Choose both Amiga ADF disks from your device.</p>
+    <form>
+      <div class="disks">
+        <label>Disk 1 <input id="disk1" type="file" accept=".adf" required></label>
+        <label>Disk 2 <input id="disk2" type="file" accept=".adf" required></label>
+      </div>
+      <label class="control-option">
+        <input id="start-whole-pitch" type="checkbox" checked aria-describedby="pitch-help">
+        Full playfield
+      </label>
+      <p id="pitch-help" class="help">See the entire pitch during play. Uncheck for the original scrolling view.</p>
+      <label class="control-option">
+        <input id="start-smooth-motion" type="checkbox" aria-describedby="smooth-motion-help">
+        Smooth motion
+      </label>
+      <p id="smooth-motion-help" class="help">Interpolate live match movement at the display refresh rate in Full playfield.</p>
+      <button class="primary" type="submit">Play SWOS</button>
+    </form>
+    <section id="guest-launcher" hidden>
+      <p class="help">Join a friend's match as Player 2. You do not need the ADF disks.</p>
+      <button id="join-match" class="primary" type="button">Join match</button>
+    </section>
+  </main>
+  <main id="game" hidden>
+    <div class="toolbar" hidden>
+      <button id="toolbar-toggle" class="toolbar-toggle" type="button" aria-label="Game toolbar"
+              title="Game toolbar" aria-controls="toolbar-strip" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg>
+      </button>
+      <nav id="toolbar-strip" class="credit-overlay" aria-label="Game options, audio and Retro Foundry links">
+        <button id="options" class="icon-button" type="button" aria-label="Options" title="Options"
+                aria-controls="options-panel" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10"/>
+            <circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>
+          </svg>
+        </button>
+        <button id="multiplayer" class="icon-button" type="button" aria-label="Multiplayer" title="Multiplayer"
+                aria-controls="network-panel" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3"/>
+            <path d="M3 19v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1m2-14a3 3 0 0 1 0 6m1 3a4 4 0 0 1 3 4v1"/>
+          </svg>
+        </button>
+        <label class="volume-control">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9v6h4l5 4V5L7 9H3zm12 0v6a3 3 0 0 0 0-6zm0-5v2a6 6 0 0 1 0 12v2a8 8 0 0 0 0-16z"/>
+          </svg>
+          <input id="game-volume" type="range" min="0" max="100" value="0" aria-label="Volume">
+        </label>
+        <a href="https://discord.gg/ZrgkWCjRDW" target="_blank" rel="noopener noreferrer" aria-label="Retro Foundry Discord" title="Retro Foundry Discord">
+          <svg class="icon icon-discord" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+        </a>
+        <a href="https://www.patreon.com/cw/retrofoundry" target="_blank" rel="noopener noreferrer" aria-label="Support Retro Foundry on Patreon" title="Support Retro Foundry on Patreon">
+          <svg class="icon icon-patreon" viewBox="0 0 1080 1080" aria-hidden="true"><path fill="currentColor" d="M1033.05,324.45c-0.19-137.9-107.59-250.92-233.6-291.7c-156.48-50.64-362.86-43.3-512.28,27.2C106.07,145.41,49.18,332.61,47.06,519.31c-1.74,153.5,13.58,557.79,241.62,560.67c169.44,2.15,194.67-216.18,273.07-321.33c55.78-74.81,127.6-95.94,216.01-117.82C929.71,603.22,1033.27,483.3,1033.05,324.45z"/></svg>
+        </a>
+      </nav>
+      <p id="multiplayer-tip" class="toolbar-tip" role="tooltip" hidden></p>
+      <section id="options-panel" class="game-panel options-panel" aria-label="Options" tabindex="-1" hidden>
+        <label><input id="whole-pitch" type="checkbox" checked> Full playfield</label>
+        <label><input id="smooth-motion" type="checkbox"> Smooth motion</label>
+        <button id="fullscreen" type="button">Fullscreen</button>
+      </section>
+      <section id="network-panel" class="game-panel" aria-label="Multiplayer" tabindex="-1" hidden>
+        <strong>WebRTC multiplayer</strong>
+        <p id="network-status" role="status">Share your pitch and let a friend play as Player 2.</p>
+        <div id="invite-row" class="invite-row" hidden>
+          <input id="invite-link" type="url" aria-label="Join link" readonly>
+          <button id="copy-invite" type="button">Copy</button>
+        </div>
+        <button id="host-match" type="button">Create invite link</button>
+        <button id="leave-match" type="button" hidden>Stop hosting</button>
+      </section>
+    </div>
+    <p id="status" role="status"></p>
+    <div class="display">
+      <canvas tabindex="0" aria-label="Game display"></canvas>
+      <video id="remote-video" tabindex="0" aria-label="Host game display" autoplay playsinline muted hidden></video>
+      <audio id="remote-audio" muted hidden></audio>
+    </div>
+    <div class="controls" aria-label="Touch controls" hidden>
+      <div class="directions">
+        <button type="button" data-control="1" aria-label="Up">↑</button>
+        <button type="button" data-control="4" aria-label="Left">←</button>
+        <button type="button" data-control="2" aria-label="Down">↓</button>
+        <button type="button" data-control="8" aria-label="Right">→</button>
+      </div>
+      <button type="button" data-key="68">Enter</button>
+      <button type="button" data-control="16">Fire</button>
+    </div>
+  </main>
+  <script type="module" src="preview.mjs?v=28"></script>
+</body>
+</html>
