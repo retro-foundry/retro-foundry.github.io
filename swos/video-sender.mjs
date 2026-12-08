@@ -50,3 +50,29 @@ export function videoSender(port) {
     close() { port.close(); },
   };
 }
+
+// Keep the stream's normal detail unless the host repeatedly misses its
+// field budget. Lower only the outgoing resolution, not the game cadence
+// or the local backing size. Require a quiet stretch before restoring it.
+export function captureScaleForHost() {
+  let previousStart;
+  let fields = 0;
+  let late = 0;
+  let quietWindows = 0;
+  let reduced = false;
+  return (started, elapsed, interval, scale) => {
+    if (elapsed > interval || started - previousStart > interval * 1.5) ++late;
+    previousStart = started;
+    if (++fields === 20) {
+      if (late >= 4) {
+        reduced = true;
+        quietWindows = 0;
+      } else if (reduced) {
+        if (late > 1) quietWindows = 0;
+        else if (++quietWindows === 10) reduced = false;
+      }
+      fields = late = 0;
+    }
+    return reduced ? scale / 2 : scale;
+  };
+}

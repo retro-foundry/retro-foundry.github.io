@@ -1,7 +1,7 @@
 import createSession from './swos-session.mjs?v=21';
 import { createRnc1Unpacker } from './runtime/web/rnc1/unpack.mjs';
 import { loadSwosImage, checkSwosDisk } from './load-image.mjs';
-import { videoSender } from './video-sender.mjs?v=2';
+import { captureScaleForHost, videoSender } from './video-sender.mjs?v=3';
 import { blankSaveDisk, openSaveDisk, saveDiskBytes } from './save-disk.mjs?v=1';
 
 let session;
@@ -12,6 +12,7 @@ let smoothMotion = false;
 let collectingMotion = false;
 let holdMotionUntil = 0;
 let stream;
+let captureScale;
 let audio;
 let interval;
 let deadline;
@@ -168,8 +169,9 @@ async function runField() {
       if (stream) {
         // Original-view frames have half-width pixels at 1× capture. At
         // 2× the encoder can see all the source columns. Keep the much larger
-        // full-pitch stream at 1× for frame rate.
-        stream.offer(session.HEAPU8, start, palette, { ...frame, captureScale: wholePitch ? 1 : 2 });
+        // full-pitch stream at 1× by default. Scale down only under load.
+        const scale = captureScale(started, performance.now() - started, interval, wholePitch ? 1 : 2);
+        stream.offer(session.HEAPU8, start, palette, { ...frame, captureScale: scale });
       }
     }
     const editingFilename = !!session._swos_editing_filename();
@@ -261,6 +263,7 @@ self.onmessage = async ({ data }) => {
   if (data.type === 'stream') {
     stream?.close();
     stream = data.video ? videoSender(data.video) : undefined;
+    captureScale = stream && captureScaleForHost();
   } else if (data.type === 'joystick') {
     // Keep a quick tap visible for one guest field even if both edges arrive
     // between two calls to the CPU.
