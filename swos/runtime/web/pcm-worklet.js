@@ -4,14 +4,17 @@
 class AmigaPcmWorklet extends AudioWorkletProcessor {
   constructor(options) {
     super();
+    const {
+      leadMs = 15, reservePaddingMs = 0, reserveFloorMs = 3, maxReserveMs = 125,
+    } = options?.processorOptions ?? {};
     this.queue = [];
     this.offset = 0;
     this.available = 0;
-    this.maxReserveFrames = Math.floor(sampleRate / 8);
+    this.maxReserveFrames = Math.floor(sampleRate * maxReserveMs / 1000);
     // Leave headroom for the first two field deliveries to reach the worklet.
-    const leadMs = options?.processorOptions?.leadMs ?? 15;
     this.leadingFrames = Math.ceil(sampleRate * leadMs / 1000);
-    this.reservePaddingMs = options?.processorOptions?.reservePaddingMs ?? 0;
+    this.reservePaddingMs = reservePaddingMs;
+    this.reserveFloorMs = reserveFloorMs;
     this.reserveFrames = 0;
     this.minimumReserveFrames = Infinity;
     this.recentMinimumMs = Infinity;
@@ -61,7 +64,7 @@ class AmigaPcmWorklet extends AudioWorkletProcessor {
               const minimumMs = 1000 * this.minimumReserveFrames / sampleRate;
               const boost = this.reservePaddingMs + this.reserveBoost();
               const target = Math.min(14 + boost, Math.max(10 + boost, reserveMs));
-              const minimumTarget = 3 + boost / 2;
+              const minimumTarget = this.reserveFloorMs + boost / 2;
               // Keep a low reading through subsequent bursts. Let the estimate recover by 1 ms per report.
               this.recentMinimumMs = Math.min(minimumMs, this.recentMinimumMs + 1);
               const error = Math.min(reserveMs - target, this.recentMinimumMs - minimumTarget);

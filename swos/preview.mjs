@@ -364,11 +364,14 @@ form.addEventListener('submit', async event => {
     });
     context = new AudioContext();
     await context.resume();
-    await context.audioWorklet.addModule('./runtime/web/pcm-worklet.js');
+    await context.audioWorklet.addModule('./runtime/web/pcm-worklet.js?v=2');
     const stream = new MessageChannel();
+    // A high-latency output can pull several game fields of PCM at once.
+    // Keep extra reserve for that output only, without adding start-up lead.
+    const reserve = context.baseLatency >= .060 ? { reserveFloorMs: 15, maxReserveMs: 145 } : {};
     audioNode = new AudioWorkletNode(context, 'amiga-pcm', {
       numberOfInputs: 0, outputChannelCount: [2],
-      processorOptions: { leadMs: 25, reservePaddingMs: 8 },
+      processorOptions: { leadMs: 25, reservePaddingMs: 8, ...reserve },
     });
     audioNode.port.postMessage(stream.port1, [stream.port1]);
     openLocalGain();
