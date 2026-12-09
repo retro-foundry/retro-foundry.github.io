@@ -148,7 +148,7 @@ function renderLibrary() {
 function releaseSection(release) {
   if (!release) return '';
   return `<section class="detail-info" aria-labelledby="download-title">
-    <h2 id="download-title">Download ${release.version}</h2>
+    <h2 id="download-title">Download the latest release</h2>
     <p>Available for ${release.platforms}. The GitHub release includes the archives, release notes and checksums.</p>
     <div class="detail-links">${releaseLink(release, 'secondary')}</div>
   </section>`;

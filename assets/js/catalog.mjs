@@ -1,5 +1,4 @@
 const artwork = name => `../assets/images/arcade/${name}.webp`;
-const abhdVersion = 'v1.0.6';
 const swosArtwork = artwork('swos');
 
 export const games = [
@@ -13,8 +12,7 @@ export const games = [
     url: '../abhd/',
     summary: 'Play all 16 levels of Team17’s Amiga shooter.',
     release: {
-      version: abhdVersion,
-      url: `https://github.com/retro-foundry/Alien-Breed-HD/releases/tag/${abhdVersion}`,
+      url: 'https://github.com/retro-foundry/Alien-Breed-HD/releases/latest',
       platforms: 'Windows x64, Linux x64 and DOS',
     },
     video: { id: 'cFvim_cU_zE', title: 'Alien Breed 3D HD release trailer' },
