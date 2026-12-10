@@ -172,10 +172,50 @@ function videoPanel(game) {
 function screenshotPanel(screenshots) {
   return `<div class="game-screenshots" role="group" aria-label="Gameplay screenshots">
     ${screenshots.map(({ image, caption, alt, width, height }) => `<figure>
-      <img src="${image}" alt="${alt}"${width && height ? ` width="${width}" height="${height}"` : ''} decoding="async">
+      <a class="screenshot-link" href="${image}" target="_blank" rel="noopener" aria-label="Enlarge ${caption} screenshot">
+        <img src="${image}" alt="${alt}"${width && height ? ` width="${width}" height="${height}"` : ''} decoding="async">
+        <span class="screenshot-zoom" aria-hidden="true">+</span>
+      </a>
       <figcaption>${caption}</figcaption>
     </figure>`).join('')}
-  </div>`;
+  </div>
+  <dialog class="screenshot-viewer" aria-labelledby="screenshot-title">
+    <div class="screenshot-viewer-heading">
+      <h2 id="screenshot-title"></h2>
+      <form method="dialog">
+        <button type="submit" class="icon-button" aria-label="Close screenshot" autofocus>&times;</button>
+      </form>
+    </div>
+    <img alt="">
+  </dialog>`;
+}
+
+function bindScreenshotViewer() {
+  const viewer = details.querySelector('.screenshot-viewer');
+  if (!viewer?.showModal) return;
+  const image = viewer.querySelector('img');
+  const title = viewer.querySelector('h2');
+  let opener;
+
+  details.querySelector('.game-screenshots').addEventListener('click', event => {
+    const link = event.target.closest('.screenshot-link');
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    opener = link;
+    image.src = link.href;
+    image.alt = link.querySelector('img').alt;
+    title.textContent = link.closest('figure').querySelector('figcaption').textContent;
+    viewer.showModal();
+  });
+  viewer.addEventListener('click', event => {
+    if (event.target !== viewer) return;
+    const { left, top, right, bottom } = viewer.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  });
 }
 
 function renderDetails(game) {
@@ -204,7 +244,8 @@ function renderDetails(game) {
       ${links ? `<div class="detail-links">${links}</div>` : ''}
     </section>`;
 
-  if (game.video) {
+  if (game.screenshots) bindScreenshotViewer();
+  else if (game.video) {
     const preview = details.querySelector('.video-preview');
     preview.addEventListener('click', () => {
       const player = document.createElement('iframe');

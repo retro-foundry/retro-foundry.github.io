@@ -515,6 +515,48 @@ img { display: block; max-width: 100%; }
 }
 .game-screenshots img[width][height] { aspect-ratio: auto; }
 .game-screenshots figcaption { margin-top: 6px; color: var(--cream); font-size: 13px; }
+.screenshot-link { display: block; position: relative; border-radius: 6px; cursor: zoom-in; }
+.screenshot-link:hover img, .screenshot-link:focus-visible img { border-color: var(--amber); }
+.screenshot-zoom {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #73665a;
+  border-radius: 5px;
+  color: var(--text);
+  background: #171412e8;
+  font-size: 19px;
+  line-height: 1;
+  pointer-events: none;
+}
+.screenshot-viewer {
+  width: max-content;
+  max-width: calc(100% - 24px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 10px;
+  border: 1px solid #73665a;
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--surface);
+}
+.screenshot-viewer:not([open]) { display: none; }
+.screenshot-viewer::backdrop { background: #080706dd; }
+.screenshot-viewer-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 2px 8px; }
+.screenshot-viewer-heading h2 { margin: 0; font-size: 20px; }
+.screenshot-viewer-heading button { width: 44px; height: 44px; font-size: 26px; }
+.screenshot-viewer img {
+  width: auto;
+  height: auto;
+  max-height: calc(100vh - 104px);
+  max-height: calc(100dvh - 104px);
+  margin-inline: auto;
+  border-radius: 6px;
+}
 .game-video { min-width: 0; margin: 0; }
 .game-video figcaption {
   margin-bottom: 8px;
