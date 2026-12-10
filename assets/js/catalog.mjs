@@ -1,5 +1,6 @@
 const artwork = name => `../assets/images/arcade/${name}.webp`;
 const swosArtwork = artwork('swos');
+const xtrArtwork = artwork('xtr');
 
 export const games = [
   {
@@ -28,6 +29,22 @@ export const games = [
     url: '../multistuntcar/',
     summary: 'Race Geoff Crammond’s elevated stunt tracks solo or share a join link to race a friend.',
     links: [{ label: 'Source code', url: 'https://github.com/retro-foundry/multistuntcar' }],
+  },
+  {
+    id: 'xtr',
+    title: 'Ultimate XTreme Racing',
+    enhancements: ['Four-player split-screen', 'Online multiplayer', 'Widescreen', 'Smooth motion', 'Gamepad support'],
+    platform: 'Amiga',
+    genre: 'Racing',
+    image: xtrArtwork,
+    screenshots: [
+      { image: xtrArtwork, width: 1600, height: 900, caption: 'Floating City', alt: 'Cars race across an elevated purple track with a pink sky behind them.' },
+      { image: artwork('xtr-duplo'), width: 1120, height: 630, caption: 'Duplo Bricks', alt: 'A pack of cars crosses a multicoloured track made of studded toy bricks.' },
+      { image: artwork('xtr-hell'), width: 1120, height: 630, caption: 'Hell Below', alt: 'Two cars round a bend on a lava-red circuit beneath a fiery sky.' },
+      { image: artwork('xtr-grasslands'), width: 1120, height: 630, caption: 'Grasslands', alt: 'Cars bunch together on a dirt track beside bright green fields and a lake.' },
+    ],
+    url: '../xtr/',
+    summary: 'Fire weapons and hit turbo in the Amiga arcade racer. Play solo, plug in four pads for local split-screen, or invite a friend to race online. No disk or ROM needed.',
   },
   {
     id: 'fa18',
@@ -172,4 +189,4 @@ export const games = [
   },
 ];
 
-export const featured = ['abhd', 'stuntcar', 'slam-tilt', 'tkg'];
+export const featured = ['xtr', 'abhd', 'stuntcar', 'slam-tilt', 'tkg'];

@@ -171,8 +171,8 @@ function videoPanel(game) {
 
 function screenshotPanel(screenshots) {
   return `<div class="game-screenshots" role="group" aria-label="Gameplay screenshots">
-    ${screenshots.map(({ image, caption, alt }) => `<figure>
-      <img src="${image}" alt="${alt}" decoding="async">
+    ${screenshots.map(({ image, caption, alt, width, height }) => `<figure>
+      <img src="${image}" alt="${alt}"${width && height ? ` width="${width}" height="${height}"` : ''} decoding="async">
       <figcaption>${caption}</figcaption>
     </figure>`).join('')}
   </div>`;

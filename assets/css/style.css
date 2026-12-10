@@ -333,10 +333,12 @@ img { display: block; max-width: 100%; }
   bottom: 24px;
   display: flex;
   align-items: center;
+  max-width: calc(100% - 26px);
   gap: 9px;
 }
-.feature-picks { display: flex; gap: 7px; }
+.feature-picks { display: flex; gap: 7px; min-width: 0; }
 .feature-pick {
+  min-width: 0;
   padding: 2px;
   border: 1px solid #73665a;
   border-radius: 5px;
@@ -363,7 +365,7 @@ img { display: block; max-width: 100%; }
   border-radius: 6px;
 }
 .icon-button:hover { color: var(--amber); border-color: var(--amber); }
-.feature-step { width: 35px; height: 35px; }
+.feature-step { width: 35px; height: 35px; flex: none; }
 
 .shelf { margin-top: 42px; }
 #featured[hidden] ~ .shelf { margin-top: 0; }
@@ -511,6 +513,7 @@ img { display: block; max-width: 100%; }
   border: 1px solid #5e5144;
   border-radius: 6px;
 }
+.game-screenshots img[width][height] { aspect-ratio: auto; }
 .game-screenshots figcaption { margin-top: 6px; color: var(--cream); font-size: 13px; }
 .game-video { min-width: 0; margin: 0; }
 .game-video figcaption {
