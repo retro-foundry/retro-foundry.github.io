@@ -48,7 +48,7 @@ export const games = [
       url: 'https://github.com/retro-foundry/xtr-decomp/releases',
       platforms: 'Windows x64',
     },
-    summary: 'Fire weapons and hit turbo in the Amiga arcade racer. Play solo, plug in four pads for local split-screen, or invite a friend to race online. No disk or ROM needed.',
+    summary: 'Fire weapons and hit turbo in the Amiga arcade racer. Play solo, plug in four pads for local split-screen, or invite a friend to race online. No disk or ROM needed as assets were released to Aminet and cover disks.',
   },
   {
     id: 'fa18',
