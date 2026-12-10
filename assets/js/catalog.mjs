@@ -44,6 +44,10 @@ export const games = [
       { image: artwork('xtr-grasslands'), width: 1120, height: 630, caption: 'Grasslands', alt: 'Cars bunch together on a dirt track beside bright green fields and a lake.' },
     ],
     url: '../xtr/',
+    release: {
+      url: 'https://github.com/retro-foundry/xtr-decomp/releases',
+      platforms: 'Windows x64',
+    },
     summary: 'Fire weapons and hit turbo in the Amiga arcade racer. Play solo, plug in four pads for local split-screen, or invite a friend to race online. No disk or ROM needed.',
   },
   {
