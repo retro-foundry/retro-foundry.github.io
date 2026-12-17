@@ -1,31 +1,31 @@
 {
   "format": "alien-breed-web-deployment",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "sourceRepository": "https://github.com/retro-foundry/Alien-Breed-HD",
-  "sourceCommit": "974be218be38ebc62ea32ac3a2e356d33bce5254",
+  "sourceCommit": "36be609e49808538a15205b7f0bc121a3b1d5801",
   "sourceTag": null,
   "threaded": false,
-  "cacheVersion": "1.0.6-974be21",
+  "cacheVersion": "1.0.7-36be609",
   "files": {
     "index.html": {
       "bytes": 16536,
-      "sha256": "08c68b42fd3450496dc335cd029008d6ace543fdbb53238424eefb9b73e7d5fc"
+      "sha256": "48fc2e9749cf10c4b765a92b011354bf11491f390c8688d7e973208f227b8dcb"
     },
     "index.js": {
       "bytes": 228939,
       "sha256": "53e24a51433c6198a1f2ffabe251948a1a9dd0daff7e507cf3844143a9f1a2b1"
     },
     "index.wasm": {
-      "bytes": 1240180,
-      "sha256": "51e324892f82dbc8b56020e82a9251aae8f227e6a86de0422babdbc851c98082"
+      "bytes": 1242902,
+      "sha256": "ea5267a684232d908bab457a7b051ddf64f5d1828f415a00b2a269853af4c55f"
     },
     "index.data": {
       "bytes": 40042255,
-      "sha256": "c96234ec04892437f63dcf2c137ff57218f99d531a65d00c1af91b8bea48c365"
+      "sha256": "547810f2c0433594cf5a702955e1d85f0600a3b31d266bb1fb2d347563aba2da"
     },
     "README.txt": {
       "bytes": 3579,
-      "sha256": "87018808152047e7ff45b9d45df65ee7c6db0d61d5606b8c2a7d1379d7cc0255"
+      "sha256": "494427835b01662829ecb4e0839683212bb57db2db81e54ac595483d6a45102b"
     }
   }
 }
