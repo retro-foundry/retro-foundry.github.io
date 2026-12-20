@@ -1,4 +1,4 @@
-ALIEN BREED 3D I (PC PORT)
+ALIEN BREED 3D I (PC PORT) - v1.0.8
 CONTROLS
 
 MOVEMENT
@@ -54,14 +54,20 @@ GAME / UI
 - F6: Toggle Gouraud visualize mode
 
 COMBAT / HUD
+- The starting pulse rifle (key 1) and flamethrower (key 6) share ammunition.
+  Both use one round per shot. After three seconds without firing either,
+  automatic refill restores up to 20 rounds at the existing rate.
+  Collected ammunition above 20 rounds is kept.
 - Normal mutant rifles use original instant-hit attacks by default. Set
   marine_hitscan_projectiles=1 in ab3d.ini to enable the optional orange shots.
+- Shotgun soldiers fire five instant-hit pellets with the shotgun sound.
 - Taking damage flashes the view red; repeated hits refresh the pulse.
 - Collected keys are opaque and underlined; missing keys are faint.
 - Compact translucent vertical health (left) and ammo (right) bars replace the
   numbers, using the original green/yellow/red palette.
   Ammo uses the original bar scale (full at 63 displayed rounds).
 - Water enables a software low-pass audio filter, including with post_tint=0.
+- Browser: finishing the final level returns to the title menu after the fade.
 - Run Speed: 100% is original Amiga speed; the default 130% retains the PC boost.
   Walking speed is unchanged.
 - Enemy attacks, cries and deaths, and wall fire-spouts fade with distance.
