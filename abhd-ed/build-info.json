@@ -1,20 +1,20 @@
 {
   "format": "alien-breed-editor-web-build",
   "version": 1,
-  "runtimeRevision": "2950fbfdaec7e4aff29f87c5762a51a029e6070989a4a1000fd8fbf75d20cda8",
-  "runtimePath": "runtime/r-2950fbfdaec7e4af/",
+  "runtimeRevision": "e6afb2e9feb1ffa55d85dcbbb2a147b94a5349ec8a6062d4d8ada1e31ac41760",
+  "runtimePath": "runtime/r-e6afb2e9feb1ffa5/",
   "files": [
     {
       "name": "engine.js",
-      "sha256": "b49931d66e2f04d3e587be98076beb1c8521cda3344cf2d5e2b20b0a819f4259"
+      "sha256": "49fdf837a7ba68ea43aa3dc60b5582444bfd11b5bf24c5698a41f1ed297bdfdc"
     },
     {
       "name": "engine.wasm",
-      "sha256": "bd53abc846fa9e9f1c33fc9966d6eb68a6d0fb5cff096ea0067d628e9b6d5dd0"
+      "sha256": "9518847e19e63ad9c8c3dde7d84525873a5257a1230ce58816d3bb63001e6fa4"
     },
     {
       "name": "engine.data",
-      "sha256": "c96234ec04892437f63dcf2c137ff57218f99d531a65d00c1af91b8bea48c365"
+      "sha256": "6c6bd5d127101ac169e9a837f624bc2fa5ba4689ba09a6fa2aa768eab3b501ff"
     },
     {
       "name": "frame.html",
