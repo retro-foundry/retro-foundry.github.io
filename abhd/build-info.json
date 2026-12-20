@@ -24,12 +24,12 @@
       "sha256": "6c6bd5d127101ac169e9a837f624bc2fa5ba4689ba09a6fa2aa768eab3b501ff"
     },
     "README.txt": {
-      "bytes": 3665,
-      "sha256": "aba0760348a5797f22050ab9141f92436abc61512f1205b9f371ae15f83144fc"
+      "bytes": 3579,
+      "sha256": "05883e234303fb583d07c8223afd2c920128b2139f4baf29fc64dff53d5d8158"
     },
     "ab3d.ini": {
-      "bytes": 6032,
-      "sha256": "8d0108f260e088bba682d247203de16bb0764314211ecfba1158ed755dbebad0"
+      "bytes": 5884,
+      "sha256": "ca7aec044440e85c91223732415d4498dfb80beec54acb0322e2b88317273e30"
     }
   }
 }
