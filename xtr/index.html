@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#000000">
   <meta name="xtr-signaling" content="https://tiny-signal.retrofoundry.workers.dev">
   <title>Ultimate XTreme Racing | Retro Foundry</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <main id="launcher">
@@ -15,6 +15,10 @@
     <p id="launch-help">Race with the original tracks, cars and music, included in the browser build.</p>
     <button id="play" class="primary" type="button">Play XTR</button>
     <p id="launch-status" role="status"></p>
+    <details id="crash-report" hidden>
+      <summary>Last crash report</summary>
+      <pre id="crash-text"></pre>
+    </details>
   </main>
   <main id="game" hidden>
     <div class="display">
@@ -78,6 +82,6 @@
       </div>
     </div>
   </main>
-  <script type="module" src="launch.js?v=15"></script>
+  <script type="module" src="launch.js?v=16"></script>
 </body>
 </html>

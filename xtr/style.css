@@ -31,6 +31,14 @@ button.primary { background: #34547d; font-weight: 650; }
 h1 { margin: .6rem 0 0; font-size: clamp(1.65rem, 5vw, 2.7rem); }
 #launch-help, .keys { color: #bfc8d7; font-size: .85rem; }
 #launch-status { max-width: 55ch; overflow-wrap: anywhere; }
+#crash-text {
+  max-width: min(72ch, 85vw);
+  max-height: 40vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-align: left;
+}
 #game, .display { position: fixed; inset: 0; background: #000; }
 .display { display: grid; place-items: center; }
 canvas, video { display: block; outline: none; }

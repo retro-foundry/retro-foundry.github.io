@@ -10,6 +10,8 @@ const canvas = byId('screen');
 const video = byId('remote-video');
 const play = byId('play');
 const launchStatus = byId('launch-status');
+const crashReport = byId('crash-report');
+const crashText = byId('crash-text');
 const volume = byId('game-volume');
 const networkStatus = byId('network-status');
 const host = byId('host-match');
@@ -28,6 +30,7 @@ const room = params.get('room');
 const signalBase = document.querySelector('meta[name="xtr-signaling"]').content || location.origin;
 const defaultStatus = 'Share your race and let a friend play as Player 2.';
 const fieldMs = 20;
+const maxRenderWidth = 1920, maxRenderHeight = 1080;
 const finePointer = matchMedia('(any-pointer: fine)');
 const touchPointer = matchMedia('(any-pointer: coarse)');
 
@@ -35,6 +38,8 @@ let mod, audio, gain, pcm, remoteAudio, draw, network, frameRequest, tipTimer;
 let active = false, remoteMask = 0, remotePulse = 0, graphicsLost = false;
 let previous = 0, elapsed = 0, drawDirty = true, layoutDirty = true;
 let outputWidth = 0, outputHeight = 0, raceWidth = 0, raceHeight = 0, lastRacing;
+let seed, completedFields = 0;
+let saveStorage, initialSaveFiles;
 let pcmAddress = 0, pcmLength = 0;
 const availablePCM = [];
 const focusGame = () => (guest ? video : canvas).focus({ preventScroll: true });
@@ -55,6 +60,13 @@ function readSetting(key) {
 function saveSetting(key, value) {
   try { localStorage.setItem('xtr:' + key, value); } catch { /* Private storage is optional. */ }
 }
+
+function showCrashReport(text) {
+  crashText.textContent = text;
+  crashReport.hidden = !text;
+}
+
+showCrashReport(readSetting('last-crash') ?? '');
 
 volume.value = readSetting('volume') ?? '0';
 function setGain() {
@@ -170,9 +182,11 @@ async function mountSaves(fs) {
   try {
     fs.mount(fs.filesystems.IDBFS, { autoPersist: true }, '/save');
     await new Promise((resolve, reject) => fs.syncfs(true, error => error ? reject(error) : resolve()));
+    return 'IndexedDB';
   } catch (error) {
     if (fs.isMountpoint(fs.lookupPath('/save', { follow_mount: false }).node)) fs.unmount('/save');
     console.warn('XTR: browser saves are only available for this session', error);
+    return 'session memory';
   }
 }
 
@@ -181,7 +195,7 @@ function errorText(message) {
 }
 
 function pixelDensity(width, height) {
-  return Math.min(devicePixelRatio, 1920 / width, 1080 / height);
+  return Math.min(devicePixelRatio, maxRenderWidth / width, maxRenderHeight / height);
 }
 
 function layout(racing) {
@@ -193,9 +207,10 @@ function layout(racing) {
   const raceOutputHeight = Math.max(1, Math.round(cssHeight * raceDensity));
 
   // Prepare the race canvas before the menu tick that starts the race.
-  // Otherwise that tick paints the first race frame at the menu width.
+  // Keep the native minimum height without letting a short viewport
+  // enlarge the race canvas beyond the browser render budget.
   const scale = Math.max(1, 320 / raceOutputWidth, 256 / raceOutputHeight);
-  const columns = Math.round(raceOutputWidth * scale);
+  const columns = Math.min(maxRenderWidth, Math.round(raceOutputWidth * scale));
   const rows = Math.round(raceOutputHeight * scale);
   if (columns !== raceWidth || rows !== raceHeight) {
     if (!mod._xtr_web_resize(columns, rows)) throw new Error(errorText('Cannot resize XTR.'));
@@ -231,6 +246,7 @@ function frame(now) {
         const step = mod._xtr_web_tick();
         if (step < 0) throw new Error(errorText('XTR could not advance the game.'));
         if (step === 0) { finish('Game closed.'); return; }
+        completedFields++;
         if (pcm) supplyAudio();
         stepped = true;
       }
@@ -250,7 +266,7 @@ function frame(now) {
     }
     frameRequest = requestAnimationFrame(frame);
   } catch (error) {
-    finish(error.message);
+    fail(error, 'Game loop');
   }
 }
 
@@ -293,11 +309,50 @@ function finish(message) {
   audio?.close().catch(() => {});
   pcm = audio = gain = undefined;
   availablePCM.length = 0;
-  mod?._xtr_web_close();
+  try { mod?._xtr_web_close(); }
+  catch (error) {
+    console.error('XTR could not close the game session', error);
+    mod = undefined;
+  }
   game.hidden = true;
   launcher.hidden = false;
   play.disabled = false;
   launchStatus.textContent = message;
+}
+
+function fail(error, operation) {
+  const message = String(error?.message || error).slice(0, 1024);
+  const report = [
+    'XTR browser crash report (v1)',
+    `Time: ${new Date().toISOString()}`,
+    `Build: ${new URL(import.meta.url).searchParams.get('v') ?? 'local'}`,
+    `Operation: ${operation}`,
+    `Error: ${message}`,
+    `Browser: ${navigator.userAgent}`,
+    `Viewport: ${display.clientWidth}x${display.clientHeight}, device pixel ratio ${devicePixelRatio}`,
+  ];
+  if (seed !== undefined) {
+    report.push(`Seed: ${seed}  Completed fields: ${completedFields}`,
+                `Race canvas: ${raceWidth}x${raceHeight}`,
+                `Save storage: ${saveStorage}  Save files at launch: ${initialSaveFiles}`);
+  }
+  if (error instanceof WebAssembly.RuntimeError) {
+    // A trapped module may have stopped with partially updated game state.
+    mod = undefined;
+  } else if (mod) {
+    try {
+      const details = mod._xtr_web_crash_report();
+      if (details) report.push('', mod.UTF8ToString(details).trimEnd());
+    } catch (reportError) {
+      console.warn('XTR could not read the game state for the crash report', reportError);
+    }
+  }
+  if (error?.stack) report.push('', error.stack.slice(0, 2048));
+  const text = report.join('\n');
+  console.error('XTR', operation, error);
+  showCrashReport(text);
+  saveSetting('last-crash', text);
+  finish(message);
 }
 
 function captureGame() {
@@ -393,16 +448,18 @@ async function joinGame() {
 }
 
 async function launchGame() {
+  seed = undefined;
+  completedFields = raceWidth = raceHeight = 0;
   const audioReady = startAudio().catch(error => console.warn('XTR: audio unavailable', error));
   if (!mod) {
     const version = new URL(import.meta.url).search;
     const { default: createModule } = await import('./xtr-game.js' + version);
     let assetBytes = 0;
-    mod = await createModule({
+    const instance = await createModule({
       // The data has its own revision so a code-only update can reuse it.
       // A new asset pack must never use offsets from an old cached pack.
       locateFile: (file, prefix) => prefix + file +
-        (file === 'xtr-game.data' ? '?v=tracks-2' : file.endsWith('.wasm') ? version : ''),
+        (file === 'xtr-game.data' ? '?v=assets-b324cb1cfcaba6de' : file.endsWith('.wasm') ? version : ''),
       getPreloadedPackage: (_file, size) => {
         // The reader counts decoded bytes, but a compressed response's
         // Content-Length counts wire bytes. Use the built bundle's size.
@@ -414,9 +471,11 @@ async function launchGame() {
           `Loading game assets… ${Math.min(100, Math.floor(100 * Number(transfer[1]) / assetBytes))}%` : 'Loading XTR…';
       },
     });
-    await mountSaves(mod.FS);
+    saveStorage = await mountSaves(instance.FS);
+    mod = instance;
   }
-  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  initialSaveFiles = mod.FS.readdir('/save').filter(name => name !== '.' && name !== '..').length;
+  seed = crypto.getRandomValues(new Uint32Array(1))[0];
   if (!mod._xtr_web_open(seed)) throw new Error(errorText('Could not start XTR.'));
   await audioReady;
   pcmAddress = mod._xtr_web_pcm() / 2;
@@ -428,7 +487,6 @@ async function launchGame() {
   }
   controls.bind(mod);
   draw ||= openDisplay(canvas);
-  raceWidth = raceHeight = 0;
   lastRacing = undefined;
   networkStatus.textContent = defaultStatus;
   showGame();
@@ -445,7 +503,7 @@ canvas.addEventListener('webglcontextrestored', () => {
     draw = openDisplay(canvas);
     graphicsLost = false;
     drawDirty = true;
-  } catch (error) { finish(error.message); }
+  } catch (error) { fail(error, 'Display recovery'); }
 });
 window.addEventListener('blur', () => controls.clear());
 document.addEventListener('visibilitychange', () => {
@@ -471,5 +529,5 @@ play.onclick = async () => {
   try {
     if (guest) await joinGame();
     else await launchGame();
-  } catch (error) { finish(error.message); }
+  } catch (error) { fail(error, 'Startup'); }
 };
